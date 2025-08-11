@@ -1,89 +1,151 @@
 <!DOCTYPE html>
 <html>
-  <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Welcome to Firebase Hosting</title>
+<head>
+  <meta charset="UTF-8">
+  <title>Hostel Expense Tracker</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; }
+    h1 { color: #2c3e50; }
+    .section { border: 1px solid #ccc; padding: 15px; margin-bottom: 20px; border-radius: 8px; }
+    label { display: block; margin-top: 8px; }
+    input { padding: 5px; width: 200px; }
+    button { padding: 6px 12px; margin-top: 10px; cursor: pointer; }
+    table { border-collapse: collapse; width: 100%; margin-top: 10px; }
+    table, th, td { border: 1px solid #ccc; padding: 8px; }
+    th { background: #eee; }
+  </style>
+</head>
+<body>
 
-    <!-- update the version number as needed -->
-    <script defer src="/__/firebase/12.1.0/firebase-app-compat.js"></script>
-    <!-- include only the Firebase features as you need -->
-    <script defer src="/__/firebase/12.1.0/firebase-auth-compat.js"></script>
-    <script defer src="/__/firebase/12.1.0/firebase-database-compat.js"></script>
-    <script defer src="/__/firebase/12.1.0/firebase-firestore-compat.js"></script>
-    <script defer src="/__/firebase/12.1.0/firebase-functions-compat.js"></script>
-    <script defer src="/__/firebase/12.1.0/firebase-messaging-compat.js"></script>
-    <script defer src="/__/firebase/12.1.0/firebase-storage-compat.js"></script>
-    <script defer src="/__/firebase/12.1.0/firebase-analytics-compat.js"></script>
-    <script defer src="/__/firebase/12.1.0/firebase-remote-config-compat.js"></script>
-    <script defer src="/__/firebase/12.1.0/firebase-performance-compat.js"></script>
-    <!-- 
-      initialize the SDK after all desired features are loaded, set useEmulator to false
-      to avoid connecting the SDK to running emulators.
-    -->
-    <script defer src="/__/firebase/init.js?useEmulator=true"></script>
+  <h1>🏠 Hostel Expense Tracker</h1>
 
-    <style media="screen">
-      body { background: #ECEFF1; color: rgba(0,0,0,0.87); font-family: Roboto, Helvetica, Arial, sans-serif; margin: 0; padding: 0; }
-      #message { background: white; max-width: 360px; margin: 100px auto 16px; padding: 32px 24px; border-radius: 3px; }
-      #message h2 { color: #ffa100; font-weight: bold; font-size: 16px; margin: 0 0 8px; }
-      #message h1 { font-size: 22px; font-weight: 300; color: rgba(0,0,0,0.6); margin: 0 0 16px;}
-      #message p { line-height: 140%; margin: 16px 0 24px; font-size: 14px; }
-      #message a { display: block; text-align: center; background: #039be5; text-transform: uppercase; text-decoration: none; color: white; padding: 16px; border-radius: 4px; }
-      #message, #message a { box-shadow: 0 1px 3px rgba(0,0,0,0.12), 0 1px 2px rgba(0,0,0,0.24); }
-      #load { color: rgba(0,0,0,0.4); text-align: center; font-size: 13px; }
-      @media (max-width: 600px) {
-        body, #message { margin-top: 0; background: white; box-shadow: none; }
-        body { border-top: 16px solid #ffa100; }
-      }
-    </style>
-  </head>
-  <body>
-    <div id="message">
-      <h2>Welcome</h2>
-      <h1>Firebase Hosting Setup Complete</h1>
-      <p>You're seeing this because you've successfully setup Firebase Hosting. Now it's time to go build something extraordinary!</p>
-      <a target="_blank" href="https://firebase.google.com/docs/hosting/">Open Hosting Documentation</a>
-    </div>
-    <p id="load">Firebase SDK Loading&hellip;</p>
+  <!-- Money given to manager -->
+  <div class="section">
+    <h2>💵 Money Given to Manager</h2>
+    <label>Amount: <input type="number" id="moneyGiven"></label>
+    <label>Date: <input type="date" id="moneyDate"></label>
+    <button onclick="addMoney()">Add</button>
+    <ul id="moneyList"></ul>
+  </div>
 
-    <script>
-      document.addEventListener('DOMContentLoaded', function() {
-        const loadEl = document.querySelector('#load');
-        // // 🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥
-        // // The Firebase SDK is initialized and available here!
-        //
-        // firebase.auth().onAuthStateChanged(user => { });
-        // firebase.database().ref('/path/to/ref').on('value', snapshot => { });
-        // firebase.firestore().doc('/foo/bar').get().then(() => { });
-        // firebase.functions().httpsCallable('yourFunction')().then(() => { });
-        // firebase.messaging().requestPermission().then(() => { });
-        // firebase.storage().ref('/path/to/ref').getDownloadURL().then(() => { });
-        // firebase.analytics(); // call to activate
-        // firebase.analytics().logEvent('tutorial_completed');
-        // firebase.performance(); // call to activate
-        //
-        // // 🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥
+  <!-- Daily expenses -->
+  <div class="section">
+    <h2>📅 Daily Expense Entry</h2>
+    <label>Item: 
+      <select id="itemName">
+        <option value="Rice">Rice</option>
+        <option value="Chicken">Chicken</option>
+        <option value="Oil">Oil</option>
+        <option value="Vegetables">Vegetables</option>
+        <option value="Water Filter">Water Filter</option>
+      </select>
+    </label>
+    <label>Quantity: <input type="number" id="itemQty"></label>
+    <label>Rate per Unit: <input type="number" id="itemRate"></label>
+    <button onclick="addExpense()">Add Expense</button>
+    <table id="expenseTable">
+      <thead>
+        <tr><th>Item</th><th>Qty</th><th>Rate</th><th>Total</th></tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+    <p><b>Total Daily Expense:</b> <span id="dailyTotal">0</span></p>
+    <p><b>Per Student (Lunch + Dinner):</b> <span id="perStudentCost">0</span></p>
+  </div>
 
-        try {
-          let app = firebase.app();
-          let features = [
-            'auth', 
-            'database', 
-            'firestore',
-            'functions',
-            'messaging', 
-            'storage', 
-            'analytics', 
-            'remoteConfig',
-            'performance',
-          ].filter(feature => typeof app[feature] === 'function');
-          loadEl.textContent = `Firebase SDK loaded with ${features.join(', ')}`;
-        } catch (e) {
-          console.error(e);
-          loadEl.textContent = 'Error loading the Firebase SDK, check the console.';
-        }
+  <!-- Student Security -->
+  <div class="section">
+    <h2>👨‍🎓 Student Security Deposits</h2>
+    <label>Number of Students: <input type="number" id="numStudents"></label>
+    <label>Security per Student: <input type="number" id="securityPerStudent"></label>
+    <button onclick="updateSecurity()">Update</button>
+    <p><b>Total Security Fund:</b> <span id="totalSecurity">0</span></p>
+  </div>
+
+  <!-- Summary -->
+  <div class="section">
+    <h2>📊 Financial Summary</h2>
+    <p><b>Total Money Given to Manager:</b> <span id="totalGiven">0</span></p>
+    <p><b>Total Spent:</b> <span id="totalSpent">0</span></p>
+    <p><b>Available Cash:</b> <span id="availableCash">0</span></p>
+    <p><b>Security Liability:</b> <span id="securityLiability">0</span></p>
+    <p><b>Status:</b> <span id="status">N/A</span></p>
+  </div>
+
+  <script>
+    let moneyGivenList = [];
+    let expenses = [];
+    let numStudents = 0;
+    let securityPerStudent = 0;
+
+    function addMoney() {
+      let amount = parseFloat(document.getElementById("moneyGiven").value);
+      let date = document.getElementById("moneyDate").value;
+      if (isNaN(amount) || !date) return alert("Enter valid amount and date");
+      moneyGivenList.push({ amount, date });
+      renderMoney();
+      updateSummary();
+    }
+
+    function renderMoney() {
+      let list = document.getElementById("moneyList");
+      list.innerHTML = "";
+      moneyGivenList.forEach(m => {
+        let li = document.createElement("li");
+        li.textContent = `${m.date}: Rs ${m.amount}`;
+        list.appendChild(li);
       });
-    </script>
-  </body>
+    }
+
+    function addExpense() {
+      let item = document.getElementById("itemName").value;
+      let qty = parseFloat(document.getElementById("itemQty").value);
+      let rate = parseFloat(document.getElementById("itemRate").value);
+      if (isNaN(qty) || isNaN(rate)) return alert("Enter valid qty and rate");
+      let total = qty * rate;
+      expenses.push({ item, qty, rate, total });
+      renderExpenses();
+      updateSummary();
+    }
+
+    function renderExpenses() {
+      let tbody = document.querySelector("#expenseTable tbody");
+      tbody.innerHTML = "";
+      let dailyTotal = 0;
+      expenses.forEach(e => {
+        let tr = document.createElement("tr");
+        tr.innerHTML = `<td>${e.item}</td><td>${e.qty}</td><td>${e.rate}</td><td>${e.total}</td>`;
+        tbody.appendChild(tr);
+        dailyTotal += e.total;
+      });
+      document.getElementById("dailyTotal").textContent = dailyTotal;
+      if (numStudents > 0) {
+        document.getElementById("perStudentCost").textContent = (dailyTotal / numStudents).toFixed(2);
+      }
+    }
+
+    function updateSecurity() {
+      numStudents = parseInt(document.getElementById("numStudents").value);
+      securityPerStudent = parseFloat(document.getElementById("securityPerStudent").value);
+      let totalSecurity = numStudents * securityPerStudent;
+      document.getElementById("totalSecurity").textContent = totalSecurity;
+      updateSummary();
+    }
+
+    function updateSummary() {
+      let totalGiven = moneyGivenList.reduce((sum, m) => sum + m.amount, 0);
+      let totalSpent = expenses.reduce((sum, e) => sum + e.total, 0);
+      let availableCash = totalGiven - totalSpent;
+      let totalSecurity = numStudents * securityPerStudent;
+      let status = availableCash >= totalSecurity ? "✅ Surplus" : "⚠ Liability";
+
+      document.getElementById("totalGiven").textContent = totalGiven;
+      document.getElementById("totalSpent").textContent = totalSpent;
+      document.getElementById("availableCash").textContent = availableCash;
+      document.getElementById("securityLiability").textContent = totalSecurity;
+      document.getElementById("status").textContent = status;
+    }
+  </script>
+
+</body>
 </html>
