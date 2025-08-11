@@ -5,10 +5,9 @@
   <title>Hostel Expense Tracker</title>
   <style>
     body { font-family: Arial, sans-serif; margin: 20px; }
-    h1 { color: #2c3e50; }
     .section { border: 1px solid #ccc; padding: 15px; margin-bottom: 20px; border-radius: 8px; }
     label { display: block; margin-top: 8px; }
-    input { padding: 5px; width: 200px; }
+    input, select { padding: 5px; width: 200px; }
     button { padding: 6px 12px; margin-top: 10px; cursor: pointer; }
     table { border-collapse: collapse; width: 100%; margin-top: 10px; }
     table, th, td { border: 1px solid #ccc; padding: 8px; }
@@ -17,7 +16,7 @@
 </head>
 <body>
 
-  <h1>🏠 Hostel Expense Tracker</h1>
+  <h1>🏠 Hostel Expense Tracker (Online)</h1>
 
   <!-- Money given to manager -->
   <div class="section">
@@ -50,7 +49,6 @@
       <tbody></tbody>
     </table>
     <p><b>Total Daily Expense:</b> <span id="dailyTotal">0</span></p>
-    <p><b>Per Student (Lunch + Dinner):</b> <span id="perStudentCost">0</span></p>
   </div>
 
   <!-- Student Security -->
@@ -68,83 +66,91 @@
     <p><b>Total Money Given to Manager:</b> <span id="totalGiven">0</span></p>
     <p><b>Total Spent:</b> <span id="totalSpent">0</span></p>
     <p><b>Available Cash:</b> <span id="availableCash">0</span></p>
-    <p><b>Security Liability:</b> <span id="securityLiability">0</span></p>
     <p><b>Status:</b> <span id="status">N/A</span></p>
   </div>
 
-  <script>
-    let moneyGivenList = [];
-    let expenses = [];
-    let numStudents = 0;
-    let securityPerStudent = 0;
+  <!-- Firebase Scripts -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js"></script>
 
-    function addMoney() {
+  <script>
+    const firebaseConfig = {
+  apiKey: "AIzaSyCSm8pX2PdAs-LUy9wb21MBhe6w7FeRzqA",
+  authDomain: "hostelexpensetracker.firebaseapp.com",
+  projectId: "hostelexpensetracker",
+  storageBucket: "hostelexpensetracker.firebasestorage.app",
+  messagingSenderId: "989838416871",
+  appId: "1:989838416871:web:2cf69bcbf1ff7d07f87b42",
+  measurementId: "G-SE57W1Y504"
+};
+
+    const app = firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+
+    // Add Money
+    async function addMoney() {
       let amount = parseFloat(document.getElementById("moneyGiven").value);
       let date = document.getElementById("moneyDate").value;
       if (isNaN(amount) || !date) return alert("Enter valid amount and date");
-      moneyGivenList.push({ amount, date });
-      renderMoney();
-      updateSummary();
+      await db.collection("money").add({ amount, date });
+      document.getElementById("moneyGiven").value = "";
+      loadData();
     }
 
-    function renderMoney() {
-      let list = document.getElementById("moneyList");
-      list.innerHTML = "";
-      moneyGivenList.forEach(m => {
-        let li = document.createElement("li");
-        li.textContent = `${m.date}: Rs ${m.amount}`;
-        list.appendChild(li);
-      });
-    }
-
-    function addExpense() {
+    // Add Expense
+    async function addExpense() {
       let item = document.getElementById("itemName").value;
       let qty = parseFloat(document.getElementById("itemQty").value);
       let rate = parseFloat(document.getElementById("itemRate").value);
       if (isNaN(qty) || isNaN(rate)) return alert("Enter valid qty and rate");
       let total = qty * rate;
-      expenses.push({ item, qty, rate, total });
-      renderExpenses();
-      updateSummary();
-    }
-
-    function renderExpenses() {
-      let tbody = document.querySelector("#expenseTable tbody");
-      tbody.innerHTML = "";
-      let dailyTotal = 0;
-      expenses.forEach(e => {
-        let tr = document.createElement("tr");
-        tr.innerHTML = `<td>${e.item}</td><td>${e.qty}</td><td>${e.rate}</td><td>${e.total}</td>`;
-        tbody.appendChild(tr);
-        dailyTotal += e.total;
-      });
-      document.getElementById("dailyTotal").textContent = dailyTotal;
-      if (numStudents > 0) {
-        document.getElementById("perStudentCost").textContent = (dailyTotal / numStudents).toFixed(2);
-      }
+      await db.collection("expenses").add({ item, qty, rate, total });
+      document.getElementById("itemQty").value = "";
+      document.getElementById("itemRate").value = "";
+      loadData();
     }
 
     function updateSecurity() {
-      numStudents = parseInt(document.getElementById("numStudents").value);
-      securityPerStudent = parseFloat(document.getElementById("securityPerStudent").value);
+      let numStudents = parseInt(document.getElementById("numStudents").value);
+      let securityPerStudent = parseFloat(document.getElementById("securityPerStudent").value);
       let totalSecurity = numStudents * securityPerStudent;
       document.getElementById("totalSecurity").textContent = totalSecurity;
-      updateSummary();
     }
 
-    function updateSummary() {
-      let totalGiven = moneyGivenList.reduce((sum, m) => sum + m.amount, 0);
-      let totalSpent = expenses.reduce((sum, e) => sum + e.total, 0);
-      let availableCash = totalGiven - totalSpent;
-      let totalSecurity = numStudents * securityPerStudent;
-      let status = availableCash >= totalSecurity ? "✅ Surplus" : "⚠ Liability";
+    async function loadData() {
+      let moneySnap = await db.collection("money").get();
+      let expenseSnap = await db.collection("expenses").get();
+
+      let totalGiven = 0;
+      let moneyList = document.getElementById("moneyList");
+      moneyList.innerHTML = "";
+      moneySnap.forEach(doc => {
+        let data = doc.data();
+        totalGiven += data.amount;
+        let li = document.createElement("li");
+        li.textContent = `${data.date}: Rs ${data.amount}`;
+        moneyList.appendChild(li);
+      });
+
+      let totalSpent = 0;
+      let tbody = document.querySelector("#expenseTable tbody");
+      tbody.innerHTML = "";
+      expenseSnap.forEach(doc => {
+        let e = doc.data();
+        totalSpent += e.total;
+        let tr = document.createElement("tr");
+        tr.innerHTML = `<td>${e.item}</td><td>${e.qty}</td><td>${e.rate}</td><td>${e.total}</td>`;
+        tbody.appendChild(tr);
+      });
 
       document.getElementById("totalGiven").textContent = totalGiven;
       document.getElementById("totalSpent").textContent = totalSpent;
-      document.getElementById("availableCash").textContent = availableCash;
-      document.getElementById("securityLiability").textContent = totalSecurity;
-      document.getElementById("status").textContent = status;
+      document.getElementById("availableCash").textContent = totalGiven - totalSpent;
+      document.getElementById("status").textContent = totalGiven - totalSpent >= 0 ? "✅ Surplus" : "⚠ Liability";
+      document.getElementById("dailyTotal").textContent = totalSpent;
     }
+
+    loadData();
   </script>
 
 </body>
